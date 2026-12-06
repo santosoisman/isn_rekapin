@@ -46,7 +46,8 @@ class InvitationController extends Controller
         }
 
         if (strcasecmp($request->user()->email, $invitation->email) !== 0) {
-            abort(403, 'Undangan ini dikirim untuk email lain.');
+            return redirect()->route('dashboard')
+                ->with('info', 'Undangan ini dikirim untuk email lain. Ganti akun lalu buka lagi link undangannya.');
         }
 
         DB::table('book_members')->updateOrInsert(

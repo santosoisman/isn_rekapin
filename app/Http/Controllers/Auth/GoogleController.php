@@ -13,12 +13,22 @@ class GoogleController extends Controller
 {
     public function redirect()
     {
-        return Socialite::driver('google')->redirect();
+        // Selalu tampilkan pilihan akun, biar bisa ganti akun Google
+        return Socialite::driver('google')->with(['prompt' => 'select_account'])->redirect();
     }
 
     public function callback()
     {
-        $googleUser = Socialite::driver('google')->stateless()->user();
+        try {
+            $googleUser = Socialite::driver('google')->stateless()->user();
+        } catch (\Throwable $e) {
+            // Misal: login dibatalkan, atau halaman callback di-refresh (kode Google cuma sekali pakai)
+            report($e);
+
+            return Auth::check()
+                ? redirect()->route('dashboard')
+                : redirect()->route('landing')->with('error', 'Login Google gagal. Silakan coba lagi.');
+        }
 
         $user = User::where('email', $googleUser->getEmail())->first();
 
@@ -36,6 +46,9 @@ class GoogleController extends Controller
                 'password' => null,
             ]);
         }
+
+        // Buang buku aktif milik akun sebelumnya
+        session()->forget('current_book_id');
 
         Auth::login($user, remember: true);
 

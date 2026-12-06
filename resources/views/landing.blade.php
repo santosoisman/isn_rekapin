@@ -51,6 +51,10 @@
         @endauth
     </header>
 
+    @if(session('error'))
+        <div class="max-w-md mx-4 sm:mx-auto mb-4 bg-red-100 text-red-700 px-4 py-2 rounded text-sm text-center">{{ session('error') }}</div>
+    @endif
+
     <!-- Hero -->
     <section class="relative overflow-hidden">
         <div class="absolute inset-0 -z-10 bg-gradient-to-b from-indigo-50 via-white to-white"></div>

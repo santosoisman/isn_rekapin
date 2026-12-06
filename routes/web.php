@@ -25,7 +25,8 @@ Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name
 Route::post('/logout', function () {
     auth()->logout();
     request()->session()->invalidate();
-    return redirect()->route('landing');
+    request()->session()->regenerateToken();
+    return redirect()->route(request()->boolean('switch') ? 'auth.google.redirect' : 'landing');
 })->middleware('auth')->name('logout');
 
 // Terima undangan (boleh diakses sebelum login, controller akan redirect ke Google)

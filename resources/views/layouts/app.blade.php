@@ -38,7 +38,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50 min-h-screen" x-data="{ bookMenuOpen: false }">
+<body class="bg-gray-50 min-h-screen" x-data="{ bookMenuOpen: false, accountMenuOpen: false }">
     <nav class="bg-white border-b px-4 sm:px-6 py-3 sticky top-0 z-20">
         <div class="flex items-center justify-between gap-3">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-bold text-lg text-indigo-600">
@@ -81,11 +81,30 @@
                         </form>
                     </div>
                 @else
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
                         @csrf
                         <button class="text-sm text-gray-500 hover:text-red-600">Keluar</button>
                     </form>
                 @endif
+
+                @auth
+                    <!-- Menu akun (HP) -->
+                    <div class="relative sm:hidden shrink-0">
+                        <button type="button" @click="accountMenuOpen = !accountMenuOpen" aria-label="Menu akun"
+                                class="w-9 h-9 rounded-full bg-indigo-600 text-white text-sm font-semibold flex items-center justify-center">
+                            {{ mb_strtoupper(mb_substr(auth()->user()->name ?: auth()->user()->email, 0, 1)) }}
+                        </button>
+                        <div x-show="accountMenuOpen" @click.outside="accountMenuOpen = false" x-cloak
+                             class="absolute right-0 mt-2 w-60 bg-white border rounded-lg shadow-lg z-30 overflow-hidden">
+                            <div class="px-4 py-2 text-xs text-gray-500 truncate">{{ auth()->user()->email }}</div>
+                            <form method="POST" action="{{ route('logout') }}" class="border-t">
+                                @csrf
+                                <button name="switch" value="1" class="w-full text-left px-4 py-3 text-sm hover:bg-gray-100">Ganti akun</button>
+                                <button class="w-full text-left px-4 py-3 text-sm text-red-600 border-t hover:bg-gray-100">Keluar</button>
+                            </form>
+                        </div>
+                    </div>
+                @endauth
             </div>
         </div>
     </nav>
